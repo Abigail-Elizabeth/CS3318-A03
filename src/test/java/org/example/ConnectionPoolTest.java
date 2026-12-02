@@ -119,4 +119,20 @@ class ConnectionPoolTest {
         assertEquals(0, pool.getAvailableCount());
         assertEquals(2, pool.getTotalCount());
     }
+
+    @Test
+    void neverCreatesMoreConnectionsThanCapacity() {
+        ConnectionPool pool = new ConnectionPool(2);
+        Connection a = pool.requestConnection().orElseThrow();
+        Connection b = pool.requestConnection().orElseThrow();
+        pool.releaseConnection(a);
+        pool.releaseConnection(b);
+
+        pool.requestConnection();
+        pool.requestConnection();
+
+        assertTrue(pool.requestConnection().isEmpty());
+        assertEquals(2, pool.getInUseCount());
+        assertEquals(0, pool.getAvailableCount());
+    }
 }

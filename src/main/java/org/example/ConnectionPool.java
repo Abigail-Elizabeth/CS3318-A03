@@ -16,16 +16,6 @@ public class ConnectionPool {
         this.capacity = capacity;
     }
 
-    public int getCapacity() {
-        return capacity;
-    }
-
-    public int getAvailableCount(){ return available.size(); }
-
-    public int getInUseCount(){ return inUse.size(); }
-
-    public int getTotalCount(){ return totalCount; }
-
     public Optional<Connection> requestConnection() {
         Connection connection = available.pollFirst();
         if (connection == null) {
@@ -49,4 +39,10 @@ public class ConnectionPool {
             throw new IllegalArgumentException("Connection does not belong to this pool");
         }
     }
+
+    public int getCapacity() { return capacity; }
+    public int getAvailableCount(){ return available.size(); }
+    public int getInUseCount(){ return inUse.size(); }
+    public int getTotalCount(){ return totalCount; }
+
 }

@@ -37,8 +37,13 @@ public class ConnectionPool {
     }
 
     public void releaseConnection(Connection connection) {
-        inUse.remove(connection);
-        available.addFirst(connection);
+        if (connection == null) throw new IllegalArgumentException("Connection must not be null");
+        if (inUse.remove(connection)) {
+            available.addFirst(connection);
+        } else if (available.contains(connection)) {
+            throw new IllegalStateException("Connection already released");
+        } else {
+            throw new IllegalArgumentException("Connection does not belong to this pool");
+        }
     }
-
 }

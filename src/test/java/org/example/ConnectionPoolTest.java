@@ -80,4 +80,29 @@ class ConnectionPoolTest {
         assertEquals(0, pool.getInUseCount());
         assertEquals(1, pool.getAvailableCount());
     }
+
+    @Test
+    void releasingNullIsRejected() {
+        ConnectionPool pool = new ConnectionPool(2);
+        assertThrows(IllegalArgumentException.class, () -> pool.releaseConnection(null));
+    }
+
+    @Test
+    void releasingTwiceIsRejected() {
+        ConnectionPool pool = new ConnectionPool(2);
+        Connection c = pool.requestConnection().orElseThrow();
+        pool.releaseConnection(c);
+
+        assertThrows(IllegalStateException.class, () -> pool.releaseConnection(c));
+        assertEquals(1, pool.getAvailableCount());
+    }
+
+    @Test
+    void releasingForeignConnectionIsRejected() {
+        ConnectionPool pool = new ConnectionPool(2);
+        Connection foreign = new Connection(99);
+
+        assertThrows(IllegalArgumentException.class, () -> pool.releaseConnection(foreign));
+        assertEquals(0, pool.getAvailableCount());
+    }
 }

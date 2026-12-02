@@ -58,4 +58,15 @@ class ConnectionPoolTest {
         assertEquals(2, pool.getInUseCount());
         assertNotEquals(first.getId(), second.getId());
     }
+
+    @Test
+    void requestFailsWhenCapacityIsReached() {
+        ConnectionPool pool = new ConnectionPool(2);
+        pool.requestConnection();
+        pool.requestConnection();
+
+        assertTrue(pool.requestConnection().isEmpty());
+        assertEquals(2, pool.getInUseCount());
+        assertEquals(2, pool.getTotalCount());
+    }
 }

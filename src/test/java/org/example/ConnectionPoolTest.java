@@ -19,4 +19,10 @@ public class ConnectionPoolTest {
     void rejectsInvalidCapacity(int capacity) {
         assertThrows(IllegalArgumentException.class, () -> new ConnectionPool(capacity));
     }
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, ConnectionPool.MAX_CAPACITY})
+    void acceptsBoundaryCapacities(int capacity) {
+        assertEquals(capacity, new ConnectionPool(capacity).getCapacity());
+    }
 }

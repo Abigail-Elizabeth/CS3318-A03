@@ -48,4 +48,14 @@ class ConnectionPoolTest {
         assertEquals(0, pool.getAvailableCount());
         assertEquals(1, pool.getTotalCount());
     }
+
+    @Test
+    void successiveRequestsReturnDifferentConnections() {
+        ConnectionPool pool = new ConnectionPool(2);
+        Connection first = pool.requestConnection().orElseThrow();
+        Connection second = pool.requestConnection().orElseThrow();
+        assertNotSame(first, second);
+        assertEquals(2, pool.getInUseCount());
+        assertNotEquals(first.getId(), second.getId());
+    }
 }

@@ -28,7 +28,7 @@ public class ConnectionPool {
     public int getTotalCount(){ return totalCount; }
 
     public Optional<Connection> requestConnection() {
-        Connection connection = new Connection(1);
+        Connection connection = new Connection(inUse.size() + 1);
         inUse.add(connection);
         totalCount++;
         return Optional.of(connection);

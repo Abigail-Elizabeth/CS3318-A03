@@ -27,10 +27,13 @@ public class ConnectionPool {
     public int getTotalCount(){ return totalCount; }
 
     public Optional<Connection> requestConnection() {
-        if (inUse.size() >= capacity) {
-            return Optional.empty();
+        Connection connection = available.pollFirst();
+        if (connection == null) {
+            if (inUse.size() >= capacity) {
+                return Optional.empty();
+            }
+            connection = new Connection(inUse.size() + 1);
         }
-        Connection connection = new Connection(inUse.size() + 1);
         inUse.add(connection);
         totalCount++;
         return Optional.of(connection);

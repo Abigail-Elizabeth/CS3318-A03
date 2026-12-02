@@ -105,4 +105,18 @@ class ConnectionPoolTest {
         assertThrows(IllegalArgumentException.class, () -> pool.releaseConnection(foreign));
         assertEquals(0, pool.getAvailableCount());
     }
+
+    @Test
+    void releasedConnectionIsReusedBeforeCreatingNewOne() {
+        ConnectionPool pool = new ConnectionPool(2);
+        Connection first = pool.requestConnection().orElseThrow();
+        pool.releaseConnection(first);
+
+        Connection again = pool.requestConnection().orElseThrow();
+
+        assertSame(first, again);
+        assertEquals(1, pool.getInUseCount());
+        assertEquals(0, pool.getAvailableCount());
+        assertEquals(2, pool.getTotalCount());
+    }
 }

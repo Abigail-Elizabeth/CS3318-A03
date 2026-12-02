@@ -1,10 +1,14 @@
 package org.example;
 
 import java.util.Optional;
+import java.util.HashSet;
+import java.util.Set;
 
 public class ConnectionPool {
     public static final int MAX_CAPACITY = 65_535;
     private final int capacity;
+    private final Set<Connection> inUse = new HashSet<>();
+    private int totalCount;
 
     public ConnectionPool(int capacity) {
         if (capacity <= 0 || capacity > MAX_CAPACITY) {
@@ -19,11 +23,14 @@ public class ConnectionPool {
 
     public int getAvailableCount(){ return 0; }
 
-    public int getInUseCount(){ return 0; }
+    public int getInUseCount(){ return inUse.size(); }
 
-    public int getTotalCount(){ return 0; }
+    public int getTotalCount(){ return totalCount; }
 
     public Optional<Connection> requestConnection() {
-        return Optional.of(new Connection(1));
+        Connection connection = new Connection(1);
+        inUse.add(connection);
+        totalCount++;
+        return Optional.of(connection);
     }
 }

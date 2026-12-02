@@ -39,4 +39,13 @@ class ConnectionPoolTest {
         ConnectionPool pool = new ConnectionPool(2);
         assertTrue(pool.requestConnection().isPresent());
     }
+
+    @Test
+    void requestMarksConnectionInUse() {
+        ConnectionPool pool = new ConnectionPool(2);
+        pool.requestConnection();
+        assertEquals(1, pool.getInUseCount());
+        assertEquals(0, pool.getAvailableCount());
+        assertEquals(1, pool.getTotalCount());
+    }
 }

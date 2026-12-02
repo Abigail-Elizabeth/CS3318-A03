@@ -69,4 +69,15 @@ class ConnectionPoolTest {
         assertEquals(2, pool.getInUseCount());
         assertEquals(2, pool.getTotalCount());
     }
+
+    @Test
+    void releasedConnectionBecomesAvailable() {
+        ConnectionPool pool = new ConnectionPool(2);
+        Connection c = pool.requestConnection().orElseThrow();
+
+        pool.releaseConnection(c);
+
+        assertEquals(0, pool.getInUseCount());
+        assertEquals(1, pool.getAvailableCount());
+    }
 }

@@ -7,7 +7,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 
-public class ConnectionPoolTest {
+class ConnectionPoolTest {
     @Test
     void reportsCapacityItWasCreatedWith() {
         ConnectionPool pool = new ConnectionPool(5);
@@ -24,5 +24,19 @@ public class ConnectionPoolTest {
     @ValueSource(ints = {1, ConnectionPool.MAX_CAPACITY})
     void acceptsBoundaryCapacities(int capacity) {
         assertEquals(capacity, new ConnectionPool(capacity).getCapacity());
+    }
+
+    @Test
+    void newPoolHasNoConnections() {
+        ConnectionPool pool = new ConnectionPool(3);
+        assertEquals(0, pool.getAvailableCount());
+        assertEquals(0, pool.getInUseCount());
+        assertEquals(0, pool.getTotalCount());
+    }
+
+    @Test
+    void requestReturnsAConnection() {
+        ConnectionPool pool = new ConnectionPool(2);
+        assertTrue(pool.requestConnection().isPresent());
     }
 }
